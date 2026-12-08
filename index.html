@@ -64,7 +64,7 @@
   .hero { position: relative; z-index: 0; --stage-h: 340px; }
   .hero::before { content: ""; position: absolute; z-index: -1; left: -12%; right: -12%; top: calc(var(--stage-h) + 20px); bottom: 10px;
     background: radial-gradient(closest-side, rgba(10,10,15,.94) 55%, rgba(10,10,15,0)); }
-  .wordmark, .lede, .fine, .msg, .section-label, .sub-label, .also, .ios-note, .privacy p, footer, .shot figcaption, .desk figcaption, .top .status {
+  .wordmark, .section-title, .section-sub, .lede, .fine, .msg, .section-label, .sub-label, .also, .ios-note, .privacy p, footer, .shot figcaption, .desk figcaption, .top .status {
     text-shadow: 0 0 6px var(--ink), 0 0 12px var(--ink), 0 0 2px var(--ink);
   }
 
@@ -146,7 +146,8 @@
     max-width: 520px; margin: 0 auto 14px; padding: 12px 16px; border-radius: 14px;
     background: rgba(139, 92, 246, 0.12); border: 1px solid var(--purple); color: var(--fg); font-size: 15px;
   }
-  .download { margin: 0 0 72px; scroll-margin-top: 24px; }
+  .download { margin: 0 0 80px; scroll-margin-top: 24px; }
+  main > section + section { margin-top: 80px; }
   .platforms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
   .platform {
     position: relative; display: flex; flex-direction: column; gap: 8px;
@@ -176,8 +177,15 @@
   .ios-note { margin: 14px 0 0; color: var(--muted); font-size: 15px; }
 
   /* Features */
-  .sub-label { font-size: 12px; color: var(--purple-light); margin: 26px 0 12px; font-weight: 600; }
+  .sub-label { font-size: 12px; color: var(--purple-light); margin: 30px 0 14px; font-weight: 600; text-align: center; }
   .section-label { font-size: 13px; color: var(--muted); margin: 0 0 18px; font-weight: 600; }
+  /* Section titles (Get GHXST, How to set it up, What GHXST does): white and centred, like the hero */
+  .section-title {
+    font-family: var(--sans); font-size: clamp(26px, 4vw, 34px); line-height: 1.1; letter-spacing: -1px;
+    color: var(--fg); font-weight: 700; text-align: center; margin: 0 0 8px;
+  }
+  .section-title::after { content: ""; display: block; width: 44px; height: 3px; border-radius: 2px; background: var(--purple); margin: 14px auto 0; }
+  .section-sub { text-align: center; color: var(--fg); font-size: 16px; margin: 0 auto 26px; max-width: 34em; }
   .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
   .card {
     background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 22px;
@@ -186,7 +194,7 @@
   .card h3 { margin: 8px 0 6px; font-size: 20px; }
   .card p { margin: 0; color: var(--muted); font-size: 15px; }
   .card.kill .tag { color: var(--danger); }
-  .also { margin: 16px 0 0; color: var(--muted); font-size: 15px; }
+  .also { margin: 18px 0 0; color: var(--fg); font-size: 15px; text-align: center; }
 
   /* Screenshots: the real app, not mock-ups */
   .shots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
@@ -195,12 +203,13 @@
   .shot img { border-radius: 22px; }
   .desk { margin-top: 18px; }
   .desk img { border-radius: 14px; }
-  .shot figcaption, .desk figcaption { margin-top: 8px; color: var(--muted); font-size: 14px; text-align: center; }
+  .shot figcaption, .desk figcaption { margin-top: 10px; color: var(--fg); font-size: 14px; text-align: center; }
+  .shot figcaption b { color: var(--purple-light); }
 
   /* Privacy + footer */
-  .privacy { margin: 72px 0 0; padding-top: 32px; border-top: 1px solid var(--line); max-width: 44em; }
-  .privacy p { color: var(--muted); font-size: 14px; margin: 0 0 10px; }
-  footer { padding: 40px 0 48px; color: #6B6B80; font-size: 13px; }
+  .privacy { margin: 80px auto 0; padding-top: 32px; border-top: 1px solid var(--line); max-width: 44em; }
+  .privacy p { color: var(--fg); font-size: 14px; margin: 0 0 10px; }
+  footer { padding: 40px 0 48px; color: var(--fg); font-size: 13px; text-align: center; }
 
   @media (max-width: 720px) {
     .cards, .platforms { grid-template-columns: 1fr; }
@@ -264,7 +273,8 @@
     </section>
 
     <section id="download" class="download" aria-labelledby="download-h">
-      <h2 id="download-h" class="section-label mono">GET GHXST</h2>
+      <h2 id="download-h" class="section-title">Get GHXST</h2>
+      <p class="section-sub">Android first, then Mac and Windows. Your device is up front.</p>
       <div class="platforms" id="platforms">
         <article class="platform reveal" data-platform="android">
           <span class="yours-tag mono">THIS DEVICE</span>
@@ -295,29 +305,30 @@
     </section>
 
     <section aria-labelledby="see-h">
-      <h2 id="see-h" class="section-label mono">SEE IT</h2>
+      <h2 id="see-h" class="section-title">How to set it up</h2>
+      <p class="section-sub">From download to your first hunt in four steps.</p>
       <div class="shots">
         <figure class="shot reveal">
           <img src="/img/phone-xray.webp" width="540" height="1200" loading="lazy" decoding="async" alt="The free X-ray: GHXST looked at 26 apps. One app shows warning signs, three weren't installed from an app store, one can draw over other apps, and the Ghost Score is 31.">
-          <figcaption>The free X-ray</figcaption>
+          <figcaption><b>1.</b> Run your free X-ray</figcaption>
         </figure>
         <figure class="shot reveal">
           <img src="/img/phone-threat-found.webp" width="540" height="1200" loading="lazy" decoding="async" alt="Threat found: Flashlight Pro, risk 80 out of 100. It wants to read texts and wasn't installed from an app store. A Kill it button underneath.">
-          <figcaption>Found it? Kill it.</figcaption>
+          <figcaption><b>2.</b> Found something? Kill it</figcaption>
         </figure>
         <figure class="shot reveal">
           <img src="/img/phone-scam-check.webp" width="540" height="1200" loading="lazy" decoding="async" alt="Is this a scam? A text from a made-up bank with a disguised link. GHXST says it looks like a scam: the link really goes to secure-verify.top.">
-          <figcaption>Is this a scam?</figcaption>
+          <figcaption><b>3.</b> Check any dodgy text</figcaption>
         </figure>
         <figure class="shot reveal">
           <img src="/img/phone-anyone-in-my-phone.webp" width="540" height="1200" loading="lazy" decoding="async" alt="Is anyone in my phone? No downloaded app can control this phone, plus what to remember when someone calls asking you to install something.">
-          <figcaption>Is anyone in my phone?</figcaption>
+          <figcaption><b>4.</b> See if anyone's in your phone</figcaption>
         </figure>
       </div>
     </section>
 
     <section aria-labelledby="what">
-      <h2 id="what" class="section-label mono">WHAT IT'LL DO</h2>
+      <h2 id="what" class="section-title">What GHXST does</h2>
       <h3 class="sub-label mono">ON ANDROID</h3>
       <div class="cards">
         <article class="card reveal">
@@ -378,7 +389,7 @@
     </section>
 
     <section id="privacy" class="privacy" aria-labelledby="privacy-h">
-      <h2 id="privacy-h" class="section-label mono">PRIVACY</h2>
+      <h2 id="privacy-h" class="section-label mono" style="color:var(--fg)">PRIVACY</h2>
       <p>When you sign up we keep your email address, the date, your country, which version you're waiting for (Android, Mac or Windows), and which advert or website sent you here. We use it only to email you when GHXST launches and to see which adverts work. We never sell or share it. Sign-ups are stored with Cloudflare, who host this page.</p>
       <p id="contact-line">Want your email removed? Use the unsubscribe link in any email from us.</p>
       <p><a href="/privacy.html">Full privacy policy</a></p>
