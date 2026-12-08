@@ -1,0 +1,777 @@
+<!doctype html>
+<html lang="en" class="no-js">
+<head>
+<meta charset="utf-8">
+<script>document.documentElement.className = "js";</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GHXST: the malware and scam hunter for Android (Mac and Windows coming)</title>
+<meta name="description" content="GHXST hunts malware and scams on Android. Scam checks for Mac and Windows are coming too. Sign up and we'll email you the day it launches.">
+<meta name="theme-color" content="#0A0A0F">
+<meta property="og:type" content="website">
+<meta property="og:title" content="GHXST: coming soon to Android, Mac and Windows">
+<meta property="og:description" content="Malware hides. GHXST hunts. Get told first when it launches.">
+<!-- Link previews. Absolute URLs: change the domain if the site moves off ghxstsecurity.com. -->
+<meta property="og:url" content="https://ghxstsecurity.com/">
+<meta property="og:image" content="https://ghxstsecurity.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="GHXST: Malware hides. GHXST hunts. Coming soon to Android.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ghxstsecurity.com/og.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0A0A0F;
+    --panel: #111118;
+    --line: #23232E;
+    --muted: #A1A1B5;
+    --fg: #F4F4F8;
+    --purple: #8B5CF6;
+    --purple-light: #A78BFA;
+    --danger: #FB7185;
+    --ghost-off: #3A3A4A;
+    --sans: "Space Grotesk", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--ink); color-scheme: dark; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(60rem 40rem at 50% -10rem, rgba(139, 92, 246, 0.16), transparent 70%),
+      var(--ink);
+    color: var(--fg);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--purple-light); }
+  a:hover { color: #C4B5FD; }
+  .mono { font-family: var(--mono); letter-spacing: 0.08em; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  .wrap { width: min(100% - 40px, 960px); margin-inline: auto; }
+
+  /* Top bar */
+  .top { display: flex; align-items: center; justify-content: space-between; padding-block: 24px; }
+  .wordmark { font-size: 26px; font-weight: 700; letter-spacing: -1px; color: var(--fg); text-decoration: none; }
+  .wordmark span { color: var(--purple); }
+  .status {
+    font-size: 12px; color: var(--muted);
+    border: 1px solid var(--line); background: var(--panel);
+    padding: 6px 10px; border-radius: 999px;
+  }
+  .status::before {
+    content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    background: var(--purple); margin-right: 8px; vertical-align: 1px;
+  }
+
+  /* Hero */
+  .hero { text-align: center; padding: 12px 0 72px; }
+  /* The hunt: the ghost goes after malware and eats it (canvas, see the script at the bottom) */
+  .stage {
+    position: relative; height: 340px; margin: 0 auto; border-radius: 28px; overflow: hidden;
+    background: radial-gradient(70% 90% at 50% 40%, #0F0B1C 0%, #050508 70%);
+    border: 1px solid var(--line);
+    box-shadow: 0 0 0 1px rgba(139, 92, 246, 0.06), 0 30px 90px rgba(139, 92, 246, 0.14);
+    cursor: crosshair;
+  }
+  .stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .stage .hint {
+    position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%);
+    font-size: 11px; color: #6B6B80; pointer-events: none; white-space: nowrap;
+  }
+
+  /* Things slide in as you scroll (only with JavaScript on, and never with reduced motion) */
+  .js .reveal { opacity: 0; transform: translateY(18px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
+  .js .reveal.in { opacity: 1; transform: none; }
+
+  h1 {
+    font-size: clamp(40px, 8vw, 72px); line-height: 1.02; letter-spacing: -2px;
+    margin: 36px 0 18px; font-weight: 700;
+  }
+  h1 em { font-style: normal; color: var(--purple); }
+  .lede { color: var(--muted); max-width: 34em; margin: 0 auto 32px; font-size: 18px; }
+
+  /* Form */
+  form { max-width: 520px; margin: 0 auto; }
+  .field {
+    display: flex; gap: 8px; padding: 6px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 16px;
+  }
+  .field:focus-within { border-color: var(--purple); }
+  input[type="email"] {
+    flex: 1; min-width: 0; border: 0; background: transparent; color: var(--fg);
+    font: inherit; font-size: 17px; padding: 12px 14px; outline: none;
+  }
+  input[type="email"]::placeholder { color: #6B6B80; }
+  button[type="submit"] {
+    border: 0; border-radius: 12px; background: var(--purple); color: #fff;
+    font: inherit; font-weight: 700; font-size: 16px; padding: 12px 22px; cursor: pointer;
+    transition: background .2s;
+  }
+  button[type="submit"]:hover { background: #7C4DEB; }
+  button[type="submit"]:focus-visible { outline: 3px solid var(--purple-light); outline-offset: 2px; }
+  button[type="submit"]:disabled { opacity: 0.7; cursor: progress; }
+  .fine { font-size: 13px; color: var(--muted); margin: 12px 0 0; }
+  .msg { min-height: 1.5em; margin: 10px 0 0; font-size: 14px; }
+  .msg.error { color: var(--danger); }
+  .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+
+  .done { display: none; }
+  .done:focus { outline: none; }
+  body.joined form { display: none; }
+  body.joined .done { display: block; }
+  .done h2 { font-size: 30px; margin: 0 0 6px; color: var(--purple-light); }
+  .done p { margin: 0; font-size: 13px; color: var(--muted); }
+
+  /* Download */
+  .soon-note {
+    max-width: 520px; margin: 0 auto 14px; padding: 12px 16px; border-radius: 14px;
+    background: rgba(139, 92, 246, 0.12); border: 1px solid var(--purple); color: var(--fg); font-size: 15px;
+  }
+  .download { margin: 0 0 72px; scroll-margin-top: 24px; }
+  .platforms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .platform {
+    position: relative; display: flex; flex-direction: column; gap: 8px;
+    background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 22px;
+  }
+  .platform.yours { border-color: var(--purple); }
+  .platform .yours-tag {
+    display: none; position: absolute; top: -11px; left: 18px;
+    background: var(--purple); color: #fff; font-size: 11px; padding: 3px 9px; border-radius: 999px;
+  }
+  .platform.yours .yours-tag { display: inline-block; }
+  .platform svg { width: 30px; height: 30px; fill: none; stroke: var(--purple-light); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .platform h3 { margin: 2px 0 0; font-size: 22px; }
+  .platform p { margin: 0; color: var(--muted); font-size: 15px; flex: 1; }
+  .platform .when { font-size: 11px; color: var(--muted); }
+  .platform.out .when { display: none; }
+  .platform.prereg .when { color: var(--purple-light); }
+  .dl {
+    display: block; text-align: center; text-decoration: none; margin-top: 6px;
+    border-radius: 12px; border: 1px solid var(--line); color: var(--fg);
+    font-weight: 700; padding: 12px 16px; transition: background .2s, border-color .2s;
+  }
+  .dl:hover { border-color: var(--purple); color: var(--fg); }
+  .dl:focus-visible { outline: 3px solid var(--purple-light); outline-offset: 2px; }
+  .platform.yours .dl { background: var(--purple); border-color: var(--purple); color: #fff; }
+  .platform.yours .dl:hover { background: #7C4DEB; }
+  .ios-note { margin: 14px 0 0; color: var(--muted); font-size: 15px; }
+
+  /* Features */
+  .sub-label { font-size: 12px; color: var(--purple-light); margin: 26px 0 12px; font-weight: 600; }
+  .section-label { font-size: 13px; color: var(--muted); margin: 0 0 18px; font-weight: 600; }
+  .cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  .card {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 22px;
+  }
+  .card .tag { font-family: var(--mono); font-size: 12px; color: var(--purple-light); letter-spacing: 0.06em; }
+  .card h3 { margin: 8px 0 6px; font-size: 20px; }
+  .card p { margin: 0; color: var(--muted); font-size: 15px; }
+  .card.kill .tag { color: var(--danger); }
+  .also { margin: 16px 0 0; color: var(--muted); font-size: 15px; }
+
+  /* Screenshots: the real app, not mock-ups */
+  .shots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .shot, .desk { margin: 0; }
+  .shot img, .desk img { display: block; width: 100%; height: auto; border: 1px solid var(--line); background: var(--panel); }
+  .shot img { border-radius: 22px; }
+  .desk { margin-top: 18px; }
+  .desk img { border-radius: 14px; }
+  .shot figcaption, .desk figcaption { margin-top: 8px; color: var(--muted); font-size: 14px; text-align: center; }
+
+  /* Privacy + footer */
+  .privacy { margin: 72px 0 0; padding-top: 32px; border-top: 1px solid var(--line); max-width: 44em; }
+  .privacy p { color: var(--muted); font-size: 14px; margin: 0 0 10px; }
+  footer { padding: 40px 0 48px; color: #6B6B80; font-size: 13px; }
+
+  @media (max-width: 720px) {
+    .cards, .platforms { grid-template-columns: 1fr; }
+    .shots { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 64%; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; }
+    .shot { scroll-snap-align: start; }
+    .hero { padding: 4px 0 56px; }
+    .stage { height: 250px; border-radius: 22px; }
+    h1 { margin: 22px 0 12px; letter-spacing: -1.5px; }
+    .lede { font-size: 16px; margin-bottom: 22px; }
+    .top { padding-block: 18px; }
+  }
+  @media (max-width: 480px) {
+    .field { flex-direction: column; }
+    button[type="submit"] { padding: 14px; }
+    .status { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .js .reveal { opacity: 1; transform: none; transition: none; }
+    .stage { cursor: default; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="wordmark" href="/" aria-label="GHXST home">GH<span>X</span>ST</a>
+    <span class="status mono">IN DEVELOPMENT · ANDROID · MAC · WINDOWS</span>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="stage" id="stage" role="img" aria-label="Animation: the GHXST ghost hunting down malware bugs and eating them.">
+        <canvas id="hunt" aria-hidden="true"></canvas>
+        <span class="hint mono" aria-hidden="true">TAP A BUG · THE GHOST HUNTS IT</span>
+      </div>
+
+      <h1>Malware hides.<br><em>GHXST</em> hunts.</h1>
+      <p class="lede">A malware and scam hunter for Android, with scam checks for Mac and Windows on the way. It checks every app on your phone, flags anything dodgy and helps you get rid of it. It isn't out yet. Leave your email and we'll tell you the day it launches.</p>
+
+      <form id="signup" novalidate>
+        <p class="soon-note" id="soon-note" role="status" hidden></p>
+        <label for="email" class="sr">Email address</label>
+        <div class="field">
+          <input id="email" name="email" type="email" autocomplete="email" inputmode="email"
+                 placeholder="you@example.com" maxlength="254" required>
+          <button type="submit" id="submit">Notify me</button>
+        </div>
+        <div class="hp" aria-hidden="true">
+          <label>Leave this empty <input name="website" type="text" tabindex="-1" autocomplete="off"></label>
+        </div>
+        <p class="fine">We'll only email you about GHXST launching. No spam, unsubscribe any time. <a href="#privacy">Privacy</a></p>
+        <p class="msg" id="msg" role="status" aria-live="polite"></p>
+      </form>
+
+      <div class="done" id="done" tabindex="-1">
+        <h2>You're on the list.</h2>
+        <p class="mono">GHXST IS WATCHING · WE'LL EMAIL YOU AT LAUNCH</p>
+      </div>
+    </section>
+
+    <section id="download" class="download" aria-labelledby="download-h">
+      <h2 id="download-h" class="section-label mono">GET GHXST</h2>
+      <div class="platforms" id="platforms">
+        <article class="platform reveal" data-platform="android">
+          <span class="yours-tag mono">THIS DEVICE</span>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="9" y="3" width="14" height="26" rx="3"/><path d="M14 25h4"/></svg>
+          <h3>Android</h3>
+          <p>Phones and tablets on Android 8 or newer. Hunts malware, watches new apps, checks texts and links.</p>
+          <span class="when mono">COMING SOON</span>
+          <a class="dl" href="/download/android">Get it on Google Play</a>
+        </article>
+        <article class="platform reveal" data-platform="mac">
+          <span class="yours-tag mono">THIS DEVICE</span>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="6" width="22" height="15" rx="2"/><path d="M2 25h28"/></svg>
+          <h3>Mac</h3>
+          <p>Flags remote-control apps that scammers use to get into your Mac, and checks texts, emails and links.</p>
+          <span class="when mono">COMING SOON</span>
+          <a class="dl" href="/download/mac">Download for Mac</a>
+        </article>
+        <article class="platform reveal" data-platform="windows">
+          <span class="yours-tag mono">THIS DEVICE</span>
+          <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="5" width="26" height="17" rx="2"/><path d="M12 27h8M16 22v5"/></svg>
+          <h3>Windows</h3>
+          <p>Windows 10 and 11 PCs. The same checks as on Mac: remote-control apps, and texts, emails and links.</p>
+          <span class="when mono">COMING SOON</span>
+          <a class="dl" href="/download/windows">Download for Windows</a>
+        </article>
+      </div>
+      <p class="ios-note" id="ios-note" hidden>On an iPhone or iPad? GHXST isn't on iPhone yet. Leave your email above and we'll tell you if that changes.</p>
+    </section>
+
+    <section aria-labelledby="see-h">
+      <h2 id="see-h" class="section-label mono">SEE IT</h2>
+      <div class="shots">
+        <figure class="shot reveal">
+          <img src="/img/phone-xray.webp" width="540" height="1200" loading="lazy" decoding="async" alt="The free X-ray: GHXST looked at 26 apps. One app shows warning signs, three weren't installed from an app store, one can draw over other apps, and the Ghost Score is 31.">
+          <figcaption>The free X-ray</figcaption>
+        </figure>
+        <figure class="shot reveal">
+          <img src="/img/phone-threat-found.webp" width="540" height="1200" loading="lazy" decoding="async" alt="Threat found: Flashlight Pro, risk 80 out of 100. It wants to read texts and wasn't installed from an app store. A Kill it button underneath.">
+          <figcaption>Found it? Kill it.</figcaption>
+        </figure>
+        <figure class="shot reveal">
+          <img src="/img/phone-scam-check.webp" width="540" height="1200" loading="lazy" decoding="async" alt="Is this a scam? A text from a made-up bank with a disguised link. GHXST says it looks like a scam: the link really goes to secure-verify.top.">
+          <figcaption>Is this a scam?</figcaption>
+        </figure>
+        <figure class="shot reveal">
+          <img src="/img/phone-anyone-in-my-phone.webp" width="540" height="1200" loading="lazy" decoding="async" alt="Is anyone in my phone? No downloaded app can control this phone, plus what to remember when someone calls asking you to install something.">
+          <figcaption>Is anyone in my phone?</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section aria-labelledby="what">
+      <h2 id="what" class="section-label mono">WHAT IT'LL DO</h2>
+      <h3 class="sub-label mono">ON ANDROID</h3>
+      <div class="cards">
+        <article class="card reveal">
+          <span class="tag">01 · SIGNATURES</span>
+          <h3>Known-malware check</h3>
+          <p>Checks every installed app against a list of known Android malware that updates by itself.</p>
+        </article>
+        <article class="card reveal">
+          <span class="tag">02 · STALKERWARE</span>
+          <h3>Stalkerware check</h3>
+          <p>Spots known stalkerware and monitoring apps, and explains how to deal with them safely.</p>
+        </article>
+        <article class="card reveal">
+          <span class="tag">03 · HEURISTICS</span>
+          <h3>Suspicious-app hunt</h3>
+          <p>Flags apps that don't add up: a torch that wants your texts, a fake banking app, an app hiding with no icon.</p>
+        </article>
+        <article class="card reveal">
+          <span class="tag">04 · WATCHDOG</span>
+          <h3>Watches new apps</h3>
+          <p>Tells you when a new app looks dangerous, an update asks for more, or screen control is switched on: the AnyDesk scam.</p>
+        </article>
+        <article class="card reveal">
+          <span class="tag">05 · SCAM CHECK</span>
+          <h3>Is this a scam?</h3>
+          <p>Share a text or link for a straight answer, checked on your phone. Flags common fake Royal Mail, HMRC and bank links.</p>
+        </article>
+        <article class="card kill reveal">
+          <span class="tag">06 · KILL IT</span>
+          <h3>One tap to remove</h3>
+          <p>Opens Android's uninstall screen for anything GHXST finds. You always confirm.</p>
+        </article>
+      </div>
+      <p class="also">Plus a free X-ray of your phone before you pay, a Ghost Score for how safely it's set up, and step-by-step help if you think you've been scammed.</p>
+
+      <h3 class="sub-label mono">ON MAC AND WINDOWS</h3>
+      <div class="cards">
+        <article class="card reveal">
+          <span class="tag">07 · REMOTE CONTROL</span>
+          <h3>Is anyone in my computer?</h3>
+          <p>Flags remote-control apps like AnyDesk and TeamViewer. Scammers pretending to be tech support or your bank use them to get in.</p>
+        </article>
+        <article class="card reveal">
+          <span class="tag">08 · SCAM CHECK</span>
+          <h3>Is this a scam?</h3>
+          <p>Paste a text, email or link for a straight answer. Flags common fake Royal Mail, HMRC and bank links.</p>
+        </article>
+        <article class="card reveal">
+          <span class="tag">09 · BEEN SCAMMED</span>
+          <h3>Step-by-step help</h3>
+          <p>What to do first if you think you've been scammed, with the right UK numbers to call.</p>
+        </article>
+      </div>
+      <figure class="desk reveal">
+        <img src="/img/desktop-check.webp" width="1280" height="1019" loading="lazy" decoding="async" alt="GHXST for Mac and Windows: Is anyone in my computer? Found a remote-control app: AnyDesk, running right now, with How to remove it and three steps if someone asked you to install it.">
+        <figcaption>Mac and Windows (preview)</figcaption>
+      </figure>
+    </section>
+
+    <section id="privacy" class="privacy" aria-labelledby="privacy-h">
+      <h2 id="privacy-h" class="section-label mono">PRIVACY</h2>
+      <p>When you sign up we keep your email address, the date, your country, which version you're waiting for (Android, Mac or Windows), and which advert or website sent you here. We use it only to email you when GHXST launches and to see which adverts work. We never sell or share it. Sign-ups are stored with Cloudflare, who host this page.</p>
+      <p id="contact-line">Want your email removed? Use the unsubscribe link in any email from us.</p>
+      <p><a href="/privacy.html">Full privacy policy</a></p>
+    </section>
+  </main>
+
+  <footer>© 2026 GHXST · <a href="#download">Download</a> · <a href="/scammed.html">Just been scammed?</a> · <a href="/privacy.html">Privacy</a></footer>
+</div>
+
+<script>
+  // The hunt (hero animation). Red malware bugs drift around a black stage; the ghost locks on to one,
+  // dashes in, eats it in a burst, and floats back. Tap a bug and the ghost goes for that one.
+  // Pauses off-screen and in background tabs. With reduced motion it draws one still frame.
+  (function () {
+    const stage = document.getElementById("stage");
+    const cv = document.getElementById("hunt");
+    if (!stage || !cv || !cv.getContext) return;
+    const ctx = cv.getContext("2d");
+    const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const C = { purple: "#8B5CF6", lilac: "#A78BFA", red: "#FB7185", redDeep: "#9F1239", ink: "#0A0A0F", white: "#F4F4F8", line: "rgba(35,35,46,0.55)" };
+
+    const EYES = new Path2D("M44 58 L64 78 M64 58 L44 78 M86 58 L106 78 M106 58 L86 78");
+    const SPIKES = [[100,10],[120,50],[165,30],[150,75],[195,95],[150,115],[170,160],[120,140],[100,190],[80,140],[30,160],[50,115],[5,95],[50,75],[35,30],[80,50]];
+    const BUG = new Path2D("M" + SPIKES.map(function (p) { return p.join(" "); }).join(" L") + " Z");
+    const BUG_EYES = new Path2D("M70 84 L92 98 M130 84 L108 98");
+    const BUG_MOUTH = new Path2D("M74 128 L86 118 L100 130 L114 118 L126 128");
+
+    const clamp = function (v, a, b) { return Math.max(a, Math.min(b, v)); };
+    const lerp = function (a, b, t) { return a + (b - a) * t; };
+    const easeIn = function (x) { return x * x * x; };
+    const easeOut = function (x) { return 1 - Math.pow(1 - x, 3); };
+    const easeInOut = function (x) { return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+
+    let W = 0, H = 0, G = 120, B = 52, now = 0, last = 0, running = false, visible = true, raf = 0;
+    let speed = 1, shake = 0, joined = 0;
+    const bugs = [], bits = [], rings = [];
+    const ghost = { x: 0, y: 0, state: "idle", t: 0, target: null, fx: 0, fy: 0, rot: 0, sx: 1, sy: 1, trail: [] };
+
+    function size() {
+      const r = stage.getBoundingClientRect();
+      const dpr = Math.min(2, window.devicePixelRatio || 1);
+      W = r.width; H = r.height;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      G = clamp(H * 0.36, 70, 130);   // ghost height
+      B = G * 0.42;                   // bug size
+      if (!ghost.x) { ghost.x = W / 2; ghost.y = H * 0.46; }
+      ghost.x = clamp(ghost.x, G * 0.6, W - G * 0.6); ghost.y = clamp(ghost.y, G * 0.6, H - G * 0.6);
+      bugs.forEach(function (b) { b.x = clamp(b.x, B, W - B); b.y = clamp(b.y, B, H - B - 40); });
+    }
+
+    function spawn(atStart) {
+      // somewhere clear of the ghost and the other bugs
+      let x = 0, y = 0;
+      for (let i = 0; i < 30; i++) {
+        x = lerp(B * 1.2, W - B * 1.2, Math.random());
+        y = lerp(B * 1.2, H - B - 44, Math.random());   // stays above the hint line
+        const far = Math.hypot(x - ghost.x, y - ghost.y) > G * 1.3 &&
+          bugs.every(function (b) { return Math.hypot(x - b.x, y - b.y) > B * 2.4; });
+        if (far) break;
+      }
+      bugs.push({ x: x, y: y, born: atStart ? now - 1 : now, ph: Math.random() * 6.28, vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.5) * 10, s: lerp(0.8, 1.1, Math.random()) });
+    }
+
+    function burst(x, y) {
+      const cols = [C.red, C.red, C.lilac, C.purple, C.white];
+      for (let i = 0; i < 30; i++) {
+        const a = Math.random() * Math.PI * 2, v = lerp(60, 340, Math.random());
+        bits.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, life: 0, max: lerp(0.45, 0.95, Math.random()),
+          col: cols[i % cols.length], s: lerp(2, 6, Math.random()), rot: Math.random() * 6, vr: (Math.random() - 0.5) * 14, shard: i % 3 !== 0 });
+      }
+      rings.push({ x: x, y: y, t: now, col: C.lilac, max: G * 1.5 });
+      rings.push({ x: x, y: y, t: now + 0.06, col: C.red, max: G * 1.0 });
+      shake = 1;
+    }
+
+    function pick(px, py) {
+      let best = null, d = 1e9;
+      bugs.forEach(function (b) { if (b.dead) return; const k = Math.hypot(b.x - px, b.y - py); if (k < d) { d = k; best = b; } });
+      return best;
+    }
+
+    function go(target) {
+      if (!target) return;
+      ghost.target = target; ghost.state = "lock"; ghost.t = now; ghost.fx = ghost.x; ghost.fy = ghost.y;
+    }
+
+    function update(dt) {
+      const sp = speed;
+      // bugs wander and wobble, kept inside the stage
+      bugs.forEach(function (b) {
+        b.x += b.vx * dt; b.y += b.vy * dt + Math.sin(now * 2 + b.ph) * 6 * dt;
+        if (b.x < B || b.x > W - B) b.vx *= -1;
+        if (b.y < B || b.y > H - B - 40) b.vy *= -1;
+        b.x = clamp(b.x, B, W - B); b.y = clamp(b.y, B, H - B - 40);
+      });
+      const g = ghost, e = (now - g.t) * sp;
+      g.trail.unshift({ x: g.x, y: g.y, rot: g.rot, sx: g.sx, sy: g.sy });
+      if (g.trail.length > 7) g.trail.pop();
+      if (g.state === "idle") {
+        // float back towards the middle, then pick the nearest bug
+        const hx = W / 2 + Math.sin(now * 0.7) * W * 0.06, hy = H * 0.46 + Math.sin(now * 1.3) * 6;
+        g.x = lerp(g.x, hx, 1 - Math.pow(0.04, dt)); g.y = lerp(g.y, hy, 1 - Math.pow(0.04, dt));
+        g.rot = lerp(g.rot, 0, 0.1); g.sx = lerp(g.sx, 1, 0.15); g.sy = lerp(g.sy, 1, 0.15);
+        if (e > (joined ? 0.5 : 1.1) && bugs.some(function (b) { return !b.dead && now - b.born > 0.6; })) go(pick(g.x, g.y));
+      } else if (g.state === "lock") {
+        // lean back, ready to pounce
+        const t = g.target, dx = t.x - g.x, dy = t.y - g.y, L = Math.hypot(dx, dy) || 1;
+        const p = easeOut(clamp(e / 0.4, 0, 1));
+        g.x = g.fx - dx / L * 14 * p; g.y = g.fy - dy / L * 14 * p;
+        g.rot = clamp(dx / L, -1, 1) * 0.18 * p; g.sx = 1 + 0.1 * p; g.sy = 1 - 0.08 * p;
+        if (e > 0.42) { g.state = "dash"; g.t = now; g.fx = g.x; g.fy = g.y; }
+      } else if (g.state === "dash") {
+        const t = g.target, p = easeIn(clamp(e / 0.3, 0, 1));
+        const dx = t.x - g.fx, dy = t.y - g.fy, L = Math.hypot(dx, dy) || 1;
+        g.x = lerp(g.fx, t.x, p); g.y = lerp(g.fy, t.y, p);
+        g.rot = clamp(dx / L, -1, 1) * 0.35; g.sx = 1 - 0.16 * p; g.sy = 1 + 0.2 * p;
+        if (p >= 1) {
+          t.dead = true; bugs.splice(bugs.indexOf(t), 1); burst(t.x, t.y);
+          g.state = "chomp"; g.t = now;
+          setTimeout(function () { spawn(false); }, 700 / sp);
+        }
+      } else if (g.state === "chomp") {
+        const p = clamp(e / 0.35, 0, 1), q = Math.sin(p * Math.PI);
+        g.sx = 1 + 0.22 * q; g.sy = 1 - 0.16 * q; g.rot = lerp(g.rot, 0, 0.2);
+        if (p >= 1) { g.state = "idle"; g.t = now; }
+      }
+      bits.forEach(function (b) { b.life += dt; b.x += b.vx * dt; b.y += b.vy * dt; b.vx *= Math.pow(0.12, dt); b.vy = b.vy * Math.pow(0.12, dt) + 260 * dt; b.rot += b.vr * dt; });
+      for (let i = bits.length - 1; i >= 0; i--) if (bits[i].life > bits[i].max) bits.splice(i, 1);
+      for (let i = rings.length - 1; i >= 0; i--) if (now - rings[i].t > 0.7) rings.splice(i, 1);
+      shake = Math.max(0, shake - dt * 3.2);
+    }
+
+    function ghostPath(t) {
+      const p = new Path2D(); p.moveTo(75, 8); p.bezierCurveTo(36, 8, 14, 38, 14, 76);
+      const xs = [14, 34, 54, 75, 96, 116, 136], base = [158, 142, 158, 142, 158, 142, 158];
+      for (let i = 0; i < 7; i++) p.lineTo(xs[i], base[i] + Math.sin(t * 9 + i * 1.3) * (i % 2 ? 3 : 6));
+      p.lineTo(136, 76); p.bezierCurveTo(136, 38, 114, 8, 75, 8); p.closePath(); return p;
+    }
+
+    function drawGhost(x, y, rot, sx, sy, alpha, plain) {
+      const s = G / 170;
+      ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s * sx, s * sy); ctx.translate(-75, -85);
+      if (!plain) { ctx.shadowColor = "rgba(139,92,246,0.9)"; ctx.shadowBlur = 40; }
+      ctx.fillStyle = plain ? C.lilac : (joined ? C.lilac : C.purple); ctx.fill(ghostPath(now));
+      ctx.shadowBlur = 0;
+      if (!plain) { ctx.strokeStyle = C.ink; ctx.lineWidth = 10; ctx.lineCap = "round"; ctx.stroke(EYES); }
+      ctx.restore();
+    }
+
+    function drawBug(b) {
+      const age = now - b.born, inA = clamp(age / 0.5, 0, 1);
+      const flick = age < 0.5 && Math.floor(age * 30) % 3 === 0 ? 0.3 : 1;
+      const s = B / 200 * b.s * (0.6 + 0.4 * easeOut(inA));
+      const locked = ghost.target === b && (ghost.state === "lock" || ghost.state === "dash");
+      ctx.save(); ctx.globalAlpha = inA * flick; ctx.translate(b.x, b.y);
+      ctx.rotate(Math.sin(now * 3 + b.ph) * 0.12 + (locked ? Math.sin(now * 40) * 0.08 : 0));
+      ctx.scale(s, s); ctx.translate(-100, -100);
+      ctx.shadowColor = "rgba(251,113,133,0.8)"; ctx.shadowBlur = 30;
+      ctx.fillStyle = C.red; ctx.fill(BUG); ctx.shadowBlur = 0;
+      ctx.strokeStyle = C.redDeep; ctx.lineWidth = 6; ctx.lineJoin = "round"; ctx.stroke(BUG);
+      ctx.strokeStyle = C.ink; ctx.lineWidth = 9; ctx.lineCap = "round"; ctx.stroke(BUG_EYES); ctx.stroke(BUG_MOUTH);
+      ctx.restore();
+      if (locked) {
+        // crosshair ring on the target
+        const r = B * 0.95, p = clamp((now - ghost.t) / 0.4, 0, 1);
+        ctx.save(); ctx.translate(b.x, b.y); ctx.rotate(now * 2);
+        ctx.strokeStyle = C.lilac; ctx.globalAlpha = 0.9; ctx.lineWidth = 2; ctx.setLineDash([8, 7]);
+        ctx.beginPath(); ctx.arc(0, 0, r * (1.6 - 0.6 * easeOut(p)), 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+        for (let k = 0; k < 4; k++) { ctx.rotate(Math.PI / 2); ctx.beginPath(); ctx.moveTo(r * 1.05, 0); ctx.lineTo(r * 1.35, 0); ctx.stroke(); }
+        ctx.restore();
+      }
+    }
+
+    function background() {
+      ctx.clearRect(0, 0, W, H);
+      ctx.save(); ctx.strokeStyle = C.line; ctx.lineWidth = 1;
+      const off = (now * 12) % 32; ctx.beginPath();
+      for (let x = -32 + off; x < W + 32; x += 32) { ctx.moveTo(x + 0.5, 0); ctx.lineTo(x + 0.5, H); }
+      for (let y = -32 + off; y < H + 32; y += 32) { ctx.moveTo(0, y + 0.5); ctx.lineTo(W, y + 0.5); }
+      ctx.stroke(); ctx.restore();
+      const g = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.2, W / 2, H / 2, Math.max(W, H) * 0.7);
+      g.addColorStop(0, "rgba(5,5,8,0)"); g.addColorStop(1, "rgba(5,5,8,0.92)");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    }
+
+    function draw() {
+      background();
+      ctx.save();
+      if (shake > 0) ctx.translate(Math.sin(now * 90) * 6 * shake, Math.cos(now * 77) * 5 * shake);
+      rings.forEach(function (r) {
+        const p = clamp((now - r.t) / 0.7, 0, 1); if (p <= 0) return;
+        ctx.save(); ctx.globalAlpha = (1 - p) * 0.9; ctx.strokeStyle = r.col; ctx.lineWidth = 3 * (1 - p) + 1;
+        ctx.beginPath(); ctx.arc(r.x, r.y, r.max * easeOut(p), 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      });
+      bugs.forEach(drawBug);
+      if (ghost.state === "dash") ghost.trail.forEach(function (t, k) { drawGhost(t.x, t.y, t.rot, t.sx, t.sy, 0.28 * (1 - k / 7), true); });
+      const bob = ghost.state === "idle" ? Math.sin(now * 2.4) * 5 : 0;
+      drawGhost(ghost.x, ghost.y + bob, ghost.rot, ghost.sx, ghost.sy, 1, false);
+      bits.forEach(function (b) {
+        const a = 1 - b.life / b.max; ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = b.col; ctx.translate(b.x, b.y); ctx.rotate(b.rot);
+        if (b.shard) { ctx.beginPath(); ctx.moveTo(-b.s, -b.s * 0.4); ctx.lineTo(b.s * 1.4, 0); ctx.lineTo(-b.s, b.s * 0.4); ctx.closePath(); ctx.fill(); }
+        else { ctx.beginPath(); ctx.arc(0, 0, b.s * 0.6, 0, Math.PI * 2); ctx.fill(); }
+        ctx.restore();
+      });
+      ctx.restore();
+    }
+
+    function frame(ts) {
+      raf = 0; if (!running) return;
+      const t = ts / 1000, dt = Math.min(0.05, last ? t - last : 0.016); last = t;
+      now += dt; update(dt); draw();
+      raf = requestAnimationFrame(frame);
+    }
+    function play() { if (running || reduce) return; running = true; last = 0; raf = requestAnimationFrame(frame); }
+    function pause() { running = false; if (raf) cancelAnimationFrame(raf); raf = 0; }
+    function sync() { (visible && !document.hidden) ? play() : pause(); }
+
+    size();
+    for (let i = 0; i < 4; i++) spawn(true);
+    if (reduce) {
+      // one still frame: the ghost about to eat a bug
+      now = 2; ghost.x = W * 0.46; ghost.y = H * 0.5; draw();
+    } else {
+      sync();
+      if ("IntersectionObserver" in window) new IntersectionObserver(function (e) { visible = e[0].isIntersecting; sync(); }).observe(stage);
+      document.addEventListener("visibilitychange", sync);
+    }
+    window.addEventListener("resize", function () { size(); if (reduce) draw(); });
+
+    // Tap or click a bug: the ghost goes for that one.
+    stage.addEventListener("pointerdown", function (ev) {
+      if (reduce) return;
+      const r = stage.getBoundingClientRect(), t = pick(ev.clientX - r.left, ev.clientY - r.top);
+      if (t && (ghost.state === "idle" || ghost.state === "chomp")) go(t);
+    });
+
+    // Hooks for the sign-up form: hunt faster while sending, cheer when signed up.
+    window.GHXSTHunt = {
+      busy: function (on) { speed = on ? 2.2 : 1; },
+      joined: function () { joined = 1; speed = 1.4; }
+    };
+  })();
+</script>
+<script>
+  // Set this to a real inbox before going live (see site/README.md).
+  const CONTACT_EMAIL = "";
+
+  (function () {
+    const form = document.getElementById("signup");
+    const email = document.getElementById("email");
+    const submit = document.getElementById("submit");
+    const msg = document.getElementById("msg");
+    const done = document.getElementById("done");
+    const hunt = window.GHXSTHunt || { busy: function () {}, joined: function () {} };
+
+    if (CONTACT_EMAIL) {
+      const line = document.getElementById("contact-line");
+      line.textContent = "Want your email removed? Email ";
+      const a = document.createElement("a");
+      a.href = "mailto:" + CONTACT_EMAIL;
+      a.textContent = CONTACT_EMAIL;
+      line.append(a, " and we'll delete it.");
+    }
+
+    const params = new URLSearchParams(location.search);
+    const pick = function (key) { return (params.get(key) || "").slice(0, 100); };
+    const has = function (obj, key) { return Object.prototype.hasOwnProperty.call(obj, key); };
+
+    // Which device is this? Puts the right download first.
+    function detectPlatform() {
+      const ua = navigator.userAgent || "";
+      if (/Android/i.test(ua)) return "android";
+      if (/iPhone|iPad|iPod/i.test(ua)) return "ios";
+      // iPads report themselves as Macs; a Mac has no touch screen.
+      if (/Macintosh|Mac OS X/i.test(ua)) return navigator.maxTouchPoints > 1 ? "ios" : "mac";
+      if (/Windows/i.test(ua)) return "windows";
+      return "other";
+    }
+    const NAMES = { android: "Android", mac: "Mac", windows: "Windows" };
+    const device = detectPlatform();
+    const soon = (params.get("soon") || "").toLowerCase();
+    // The version this person is waiting for: the button they pressed, or else their device.
+    const wanted = has(NAMES, soon) ? soon : device;
+
+    const platforms = document.getElementById("platforms");
+    const mine = platforms.querySelector('[data-platform="' + device + '"]');
+    if (mine) {
+      mine.classList.add("yours");
+      platforms.prepend(mine);
+    }
+    if (device === "ios") document.getElementById("ios-note").hidden = false;
+
+    // Keep the advert's utm_* values on the download links, so a download counts for that advert.
+    const utm = new URLSearchParams();
+    params.forEach(function (value, key) { if (key.indexOf("utm_") === 0) utm.set(key, value.slice(0, 100)); });
+    if (utm.toString()) {
+      platforms.querySelectorAll("a.dl").forEach(function (a) {
+        a.href = a.getAttribute("href") + "?" + utm.toString();
+      });
+    }
+
+    // Versions that are out lose their "Coming soon" label.
+    // On plain static hosting (no Worker) the download links can't redirect, so they go straight
+    // to the sign-up box with the version noted, which is what the Worker does when a version isn't out.
+    function staticLinks() {
+      platforms.querySelectorAll(".platform").forEach(function (card) {
+        const q = new URLSearchParams(utm.toString()); q.set("soon", card.dataset.platform);
+        card.querySelector("a.dl").href = "/?" + q.toString() + "#signup";
+      });
+    }
+    fetch("/api/downloads")
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (out) {
+        if (!out) { staticLinks(); return; }
+        platforms.querySelectorAll(".platform").forEach(function (card) {
+          const state = out[card.dataset.platform];
+          if (state === true) card.classList.add("out");
+          // Pre-registration: still coming soon, but one tap on Play gets it on launch day.
+          if (state === "preregister") {
+            card.classList.add("prereg");
+            card.querySelector(".when").textContent = "PRE-REGISTER NOW";
+            card.querySelector("a.dl").textContent = "Pre-register on Google Play";
+          }
+        });
+      })
+      .catch(staticLinks);
+
+    // Sent back here by a download button for a version that isn't out yet.
+    if (has(NAMES, soon)) {
+      const note = document.getElementById("soon-note");
+      note.textContent = "GHXST for " + NAMES[soon] + " isn't out yet. Leave your email and we'll tell you the day it launches.";
+      note.hidden = false;
+    }
+    let referrer = "";
+    try { referrer = document.referrer ? new URL(document.referrer).hostname : ""; } catch (e) {}
+
+    function showError(text) {
+      msg.textContent = text;
+      msg.className = "msg error";
+    }
+
+    form.addEventListener("submit", async function (event) {
+      event.preventDefault();
+      const value = email.value.trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value)) {
+        showError("That doesn't look like an email address.");
+        email.focus();
+        return;
+      }
+
+      msg.textContent = "";
+      msg.className = "msg";
+      submit.disabled = true;
+      submit.textContent = "Hunting…";
+      document.body.classList.add("scanning");
+      hunt.busy(true);
+
+      try {
+        const res = await fetch("/api/signup", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            email: value,
+            website: form.elements.website.value,
+            utm_source: pick("utm_source"),
+            utm_medium: pick("utm_medium"),
+            utm_campaign: pick("utm_campaign"),
+            utm_content: pick("utm_content"),
+            referrer: referrer,
+            platform: wanted
+          })
+        });
+        if ([404, 405, 501].indexOf(res.status) !== -1) throw new Error("no_backend");   // static hosting, no Worker
+        const data = await res.json().catch(function () { return {}; });
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || "request_failed");
+        }
+        document.body.classList.add("joined");
+        hunt.joined();
+        done.focus();
+      } catch (err) {
+        showError(err.message === "invalid_email"
+          ? "That doesn't look like an email address."
+          : err.message === "no_backend"
+            ? "Sign-ups open very soon. Please try again later today."
+            : "That didn't go through. Please try again in a moment.");
+        submit.disabled = false;
+        submit.textContent = "Notify me";
+      } finally {
+        document.body.classList.remove("scanning");
+        hunt.busy(false);
+      }
+    });
+
+    // Cards and screenshots slide in as they scroll into view.
+    const items = document.querySelectorAll(".reveal");
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+      }, { rootMargin: "0px 0px -8% 0px" });
+      items.forEach(function (el, i) { el.style.transitionDelay = (i % 3) * 70 + "ms"; io.observe(el); });
+    } else {
+      items.forEach(function (el) { el.classList.add("in"); });
+    }
+  })();
+</script>
+</body>
+</html>

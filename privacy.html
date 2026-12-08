@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GHXST privacy policy</title>
+<meta name="description" content="How GHXST handles your data: the launch sign-up list, the GHXST Android app, and GHXST for Mac and Windows.">
+<meta name="theme-color" content="#0A0A0F">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink:#0A0A0F; --panel:#111118; --line:#23232E; --muted:#A1A1B5; --fg:#F4F4F8; --purple:#8B5CF6; --purple-light:#A78BFA; }
+  * { box-sizing: border-box; }
+  html { background: var(--ink); color-scheme: dark; }
+  body { margin: 0; background: var(--ink); color: var(--fg); font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  main { width: min(100% - 40px, 720px); margin: 0 auto; padding: 28px 0 64px; }
+  .wordmark { font-size: 22px; font-weight: 700; letter-spacing: -1px; color: var(--fg); text-decoration: none; }
+  .wordmark span { color: var(--purple); }
+  h1 { font-size: clamp(32px, 6vw, 44px); letter-spacing: -1px; line-height: 1.1; margin: 40px 0 8px; }
+  h2 { font-size: 21px; margin: 36px 0 8px; }
+  p, li { color: #C9C9D6; }
+  a { color: var(--purple-light); }
+  a:hover { color: #C4B5FD; }
+  .meta { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; letter-spacing: .06em; color: var(--muted); }
+  .note { border: 1px solid var(--line); background: var(--panel); border-radius: 14px; padding: 12px 16px; font-size: 14px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <a class="wordmark" href="/" aria-label="GHXST home">GH<span>X</span>ST</a>
+
+  <h1>Privacy policy</h1>
+  <p class="meta">LAST UPDATED: [DATE]</p>
+  <p class="note">Draft for [COMPANY NAME]. Not legal advice: have it checked before publishing, and keep it matching what the app and this website actually do.</p>
+
+  <h2>The sign-up list</h2>
+  <p>If you join the GHXST list on this website, we keep:</p>
+  <ul>
+    <li>your email address</li>
+    <li>the date you signed up</li>
+    <li>the country you signed up from (worked out from your connection; we don't store your IP address)</li>
+    <li>which advert or website sent you to us, if the link said so</li>
+    <li>which version you're waiting for (Android, Mac or Windows): the download button you pressed, or else the kind of device you signed up on</li>
+  </ul>
+  <p>We use this only to email you when the version you want launches, and to see which adverts work. We don't sell or share it. It's stored with Cloudflare, who host this website. You can unsubscribe from any email, or ask us to delete your address, at [CONTACT EMAIL].</p>
+
+  <h2>The GHXST app</h2>
+  <p>To scan for malware, and only after you tap <strong>Allow scanning</strong>, the app reads the list of apps on your phone, their permissions, where they were installed from, and a fingerprint (SHA-256) of each app file. All of this is processed on your phone. GHXST doesn't upload, sell or share it, or use it for ads or analytics.</p>
+  <p>The free <strong>X-ray</strong> uses the same information. So it can show what's new the next time you run it, it remembers the package names of the apps you installed: just the names, on your phone. That list is deleted if you turn app scanning off.</p>
+  <p>If you leave <strong>Watch new apps</strong> on, the app also checks each new or updated app soon after it's installed. To spot an update that suddenly asks for risky access (like reading your texts), it remembers which risky permissions each app asked for, and each app's name (so the timeline can still say which app was removed). That list, and the <strong>Access timeline</strong> built from it (which apps arrived, changed or were removed, and when), stays on your phone and is deleted if you turn Watch new apps or app scanning off.</p>
+  <p>If you tap <strong>Trust this app</strong>, the app remembers that app's name and its developer's signing-certificate fingerprint, on your phone, so it stops warning you about it. You can undo this in Settings.</p>
+  <p>If <strong>Watch new apps</strong> spots a newly installed remote-control app (like AnyDesk), it shows a heads-up, because scammers often ask people to install one. If you tap <strong>I installed it myself</strong>, the app remembers that app's package name, on your phone, so it doesn't warn you about it again. Watch new apps also notes which downloaded apps have Accessibility turned on, so it can tell you when one is newly switched on (that lets an app read your screen and tap for you). Both stay on your phone and are deleted if you turn Watch new apps or app scanning off.</p>
+  <p>If you choose <strong>someone you trust</strong> in Settings, the app keeps that one person's name and phone number on your phone, so its scam help can offer to call them. If you pick them from your contacts, Android hands the app only that one contact; GHXST never reads your other contacts, and the number is never uploaded. You can remove it in Settings.</p>
+  <p><strong>Scam check:</strong> text or links you share or paste into Scam check are checked on your phone only. They're never sent to us or stored, and GHXST never opens the links. The one exception is when <em>you</em> tap <strong>Where does this link really go?</strong> on a shortened link (like bit.ly). Your phone then asks only that link-shortening service where the link leads, and the destination website itself is never contacted.</p>
+  <p>The app downloads updates to its list of known threats from our server. That request contains nothing about you or your apps.</p>
+  <p>Subscriptions (£20/month) are handled by Google Play. We never see your card details. To stop fake purchases, the app sends Google Play's purchase token for your subscription to our billing server, which asks Google whether it's real. Google Play also tells that server when a subscription renews, is cancelled or refunded. The server keeps only a scrambled (hashed) copy of the token with the subscription's status and end date: no name, email or anything about your apps.</p>
+
+  <p>To spot stalkerware, the app also compares each app's package name and signing-certificate fingerprint with a list built into the app (from the Echap stalkerware-indicators, CC BY 4.0). This happens on your phone too.</p>
+  <p><strong>Backups and new phones:</strong> nothing the app keeps on your phone (such as your trusted contact, the apps you trust, the Access timeline and your scanning choice) is included in your phone's backups or copied to a new phone. On a new phone, GHXST starts fresh and asks again before scanning.</p>
+
+  <h2>GHXST for Mac and Windows</h2>
+  <p><strong>Is anyone in my computer?</strong> looks for remote-control apps (like AnyDesk or TeamViewer) that scammers ask people to install. To do that, it reads the <em>names</em> of the apps and program folders on your computer (Applications on a Mac; Program Files and AppData on Windows) and the names of the programs running right now. It doesn't open, change or delete any file, and none of this leaves your computer.</p>
+  <p>If you click <strong>I use this myself</strong>, the app remembers that remote-control app's name, on your computer only, so it stops flagging it. <strong>How to remove it</strong> only opens Finder or Windows' own Installed apps page: you do the removing.</p>
+  <p><strong>Is this a scam?</strong> works as it does on Android: text or links you paste are checked on your computer, never sent to us or stored, and GHXST never opens the links. The one exception is when <em>you</em> click <strong>Where does this link really go?</strong> on a shortened link. Your computer then asks only that link-shortening service where the link leads.</p>
+  <p>The desktop app has no account, no ads and no analytics.</p>
+
+  <h2>Your rights</h2>
+  <p>Under UK data protection law you can ask to see, correct or delete the personal data we hold about you. Email [CONTACT EMAIL]. You can also complain to the Information Commissioner's Office (<a href="https://ico.org.uk" rel="noopener">ico.org.uk</a>).</p>
+
+  <h2>Contact</h2>
+  <p>[COMPANY NAME], [ADDRESS] · [CONTACT EMAIL]</p>
+</main>
+</body>
+</html>
